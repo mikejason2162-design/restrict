@@ -41,23 +41,43 @@ os.makedirs(DATA_DIR, exist_ok=True)
 def get_session_path():
     data_session = os.path.join(DATA_DIR, 'user_session')
     if os.path.exists(data_session + '.session'):
-        return data_session
+        print(f"✅ Found session in {DATA_DIR}/")
+        return data_session, True
     
     app_session = '/app/user_session'
     if os.path.exists(app_session + '.session'):
-        import shutil
         shutil.copy(app_session + '.session', data_session + '.session')
         print(f"📦 Copied session from /app/ to {DATA_DIR}/")
-        return data_session
+        return data_session, True
     
     local_session = 'user_session'
     if os.path.exists(local_session + '.session'):
-        return local_session
+        print(f"✅ Found local session")
+        return local_session, True
     
-    return data_session
+    return data_session, False
 
-SESSION_PATH = get_session_path()
-print(f"📂 Using session: {SESSION_PATH}")
+SESSION_PATH, SESSION_EXISTS = get_session_path()
+print(f"📂 Session path: {SESSION_PATH}")
+
+if not SESSION_EXISTS:
+    print("\n" + "=" * 60)
+    print("❌ ERROR: No session file found!")
+    print("=" * 60)
+    print("\nThe bot requires a pre-authenticated Telethon session.")
+    print("\nTo fix this:")
+    print("1. Run the bot LOCALLY first to create user_session.session")
+    print("2. Upload user_session.session to your GitHub repo")
+    print("3. Redeploy on Railway")
+    print("\nExpected locations checked:")
+    print(f"  - {DATA_DIR}/user_session.session (Railway volume)")
+    print(f"  - /app/user_session.session (from repo)")
+    print(f"  - ./user_session.session (local)")
+    print("=" * 60 + "\n")
+    
+    if os.environ.get('RAILWAY_ENVIRONMENT'):
+        print("🚫 Cannot prompt for phone on Railway. Exiting.")
+        exit(1)
 
 user_client = TelegramClient(SESSION_PATH, API_ID, API_HASH)
 
