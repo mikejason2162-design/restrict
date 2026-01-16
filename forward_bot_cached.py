@@ -27,7 +27,7 @@ except ImportError:
 
 API_ID = 14189195
 API_HASH = "62dc7fdfa467ec25fbb1fd59ccee3013"
-BOT_TOKEN = "8378853411:AAHjVElNm3u5iNTiBnoYtN_XCInxhhPCvm8"
+BOT_TOKEN = "8378853411:AAGYczHrihV3x58VgVLy_uGbcUwV6Km7vMs"
 
 CACHE_DIR = os.environ.get('CACHE_DIR', '/data/cache')
 DATA_DIR = os.environ.get('DATA_DIR', '/data')
@@ -1054,3 +1054,4 @@ async def main():
 
 if __name__ == "__main__":
     asyncio.run(main())
+
