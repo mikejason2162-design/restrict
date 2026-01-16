@@ -38,7 +38,28 @@ SYNC_INTERVAL_MINUTES = int(os.environ.get('SYNC_INTERVAL_MINUTES', '10'))
 os.makedirs(CACHE_DIR, exist_ok=True)
 os.makedirs(DATA_DIR, exist_ok=True)
 
-user_client = TelegramClient(os.path.join(DATA_DIR, 'user_session'), API_ID, API_HASH)
+def get_session_path():
+    data_session = os.path.join(DATA_DIR, 'user_session')
+    if os.path.exists(data_session + '.session'):
+        return data_session
+    
+    app_session = '/app/user_session'
+    if os.path.exists(app_session + '.session'):
+        import shutil
+        shutil.copy(app_session + '.session', data_session + '.session')
+        print(f"📦 Copied session from /app/ to {DATA_DIR}/")
+        return data_session
+    
+    local_session = 'user_session'
+    if os.path.exists(local_session + '.session'):
+        return local_session
+    
+    return data_session
+
+SESSION_PATH = get_session_path()
+print(f"📂 Using session: {SESSION_PATH}")
+
+user_client = TelegramClient(SESSION_PATH, API_ID, API_HASH)
 
 added_sources = {}
 user_states = {}
